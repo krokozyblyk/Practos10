@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Анализ отзывов Flipkart</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial; max-width: 900px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        h1 { color: #333; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        h2 { color: #555; margin-top: 30px; }
+        .stats-box { background: #fff; padding: 15px; border: 1px solid #ddd; margin: 15px 0; }
+        .stat { display: inline-block; margin-right: 30px; }
+        .stat span { font-size: 24px; font-weight: bold; color: #007bff; }
+        form { background: #fff; padding: 15px; border: 1px solid #ddd; margin: 15px 0; }
+        input, textarea, select { padding: 8px; margin: 5px 0; }
+        button { padding: 8px 20px; background: #007bff; color: #fff; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { background: #e7f3ff; padding: 10px; margin: 10px 0; border-left: 4px solid #007bff; }
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; padding: 10px; margin: 5px 0; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th, td { padding: 10px; text-align: left; border: 1px solid #ddd; }
+        th { background: #333; color: #fff; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        a { color: #007bff; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        .uid { background: #e9ecef; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Анализ отзывов Flipkart</h1>
+        <span class="uid">ID пользователя: {{ uid }}</span>
+    </div>
+    
+    <h2>Статистика</h2>
+    <div class="stats-box">
+        <div class="stat">Всего отзывов: <span>{{ stats.total }}</span></div>
+        <div class="stat">Средний рейтинг: <span>{{ stats.avg }}</span></div>
+        <div class="stat">Пользователей: <span>{{ stats.users }}</span></div>
+        <div class="stat">Товаров: <span>{{ stats.products }}</span></div>
+    </div>
+    
+    <h2>Анализ тональности отзыва</h2>
+    <form action="/predict" method="post">
+        <p>Введите текст отзыва:</p>
+        <textarea name="text" rows="3" cols="80" placeholder="Введите текст отзыва на английском языке"></textarea><br>
+        <button type="submit">Анализировать</button>
+    </form>
+    {% if pred %}
+    <div class="result">
+        <b>Результат:</b> {{ pred.label }}<br>
+        <b>Уверенность:</b> {{ pred.conf }}<br>
+        <b>Вероятность негативного:</b> {{ pred.neg }}<br>
+        <b>Вероятность позитивного:</b> {{ pred.pos }}
+    </div>
+    {% endif %}
+    
+    <h2>Добавить отзыв</h2>
+    <form action="/add" method="post">
+        <p>Название товара: <input type="text" name="product" size="60"></p>
+        <p>Оценка (1-5): 
+            <select name="rating">
+                <option value="1">1 - Ужасно</option>
+                <option value="2">2 - Плохо</option>
+                <option value="3" selected>3 - Нормально</option>
+                <option value="4">4 - Хорошо</option>
+                <option value="5">5 - Отлично</option>
+            </select>
+            <button type="submit">Добавить</button>
+        </p>
+    </form>
+    
+    <h2>Рекомендации для вас</h2>
+    {% if recs %}
+    <ul>
+        {% for r in recs %}
+        <li>{{ r[:70] }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Пока нет рекомендаций</p>
+    {% endif %}
+    
+    <h2>Ваша история</h2>
+    {% if hist %}
+    <ul>
+        {% for h in hist %}
+        <li>{{ h.product[:50] }} - Оценка: {{ h.rating }}/5</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>История пуста</p>
+    {% endif %}
+    
+    <p><a href="/stats">Статистика по товарам</a></p>
+</body>
+</html>
